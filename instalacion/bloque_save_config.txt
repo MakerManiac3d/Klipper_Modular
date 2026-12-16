@@ -1,0 +1,23 @@
+#*# <---------------------- SAVE_CONFIG ---------------------->
+#*# DO NOT EDIT THIS BLOCK OR BELOW. The contents are auto-generated.
+#*#
+#*# [extruder]
+#*# control = pid
+#*# pid_kp = 25.927
+#*# pid_ki = 2.305
+#*# pid_kd = 72.921
+#*#
+#*# [heater_bed]
+#*# control = pid
+#*# pid_kp = 59.612
+#*# pid_ki = 2.114
+#*# pid_kd = 420.266
+#*#
+#*# [probe_eddy_current btt_eddy]
+#*# reg_drive_current = 15
+#*#
+#*# [input_shaper]
+#*# shaper_type_x = mzv
+#*# shaper_freq_x = 68.4
+#*# shaper_type_y = zv
+#*# shaper_freq_y = 43.6
