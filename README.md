@@ -19,7 +19,7 @@ config/
     inactivos/          Módulos desactivados (célula de carga, z-offset por temperatura)
   calibracion/          Input shaper, acelerómetros, skew
   dispositivos/         Sensor de filamento, cámara caliente, NeoPixel, ventilador de la EBB36
-  macros/               START_PRINT, END_PRINT, carga/descarga, LEDs, temporizador, utilidades
+  macros/               START_PRINT, END_PRINT, pausa/reanudar, carga/descarga, LEDs, temporizador, utilidades
   sistema/              Botón de actualización de firmware
 firmware/               .config de cada placa y script de grabación automática
 instalacion/            printer.cfg local, entrada de Moonraker, drop-in de systemd, instalar.sh
@@ -61,7 +61,8 @@ Las calibraciones (PID, Eddy, tap, malla) las guarda `SAVE_CONFIG` en el `printe
 | `NIVELAR_CAMA` | Z-tilt (mismos puntos que RatOS), nuevo home+tap de Z y malla con el Eddy |
 | `TAP_Z` | Repite el tap y reajusta el cero de Z |
 | `CALIBRAR_TAP PASO=…` | Calibra `tap_threshold` con la corriente de Z reducida |
-| `START_PRINT EXTRUDER_TEMP= BED_TEMP=` | Inicio de impresión al estilo RatOS |
+| `START_PRINT EXTRUDER_TEMP= BED_TEMP= [CHAMBER_TEMP=]` | Inicio al estilo RatOS (cámara, Z-tilt, malla, purga blob). Sin filamento: calibra, aparca y pide la carga |
+| `PURGA_BLOB` | Purga con blob como RatOS PRIME_BLOB |
 | `END_PRINT` | Retrae, sube, aparca detrás y apaga |
 | `CARGAR_FILAMENTO` / `DESCARGAR_FILAMENTO` | Carga y descarga (también con el botón del Orbiter) |
 | `INICIAR_A HORA= ARCHIVO=` | Programa una impresión a una hora |
