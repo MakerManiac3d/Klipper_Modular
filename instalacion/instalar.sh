@@ -35,6 +35,7 @@ grep -qx "klippy/extras/gcode_shell_command.py" "$KLIPPER/.git/info/exclude" 2>/
 echo "3. printer.cfg"
 [ -f "$CONFIG/printer.cfg" ] && cp "$CONFIG/printer.cfg" "$CONFIG/printer.cfg.$(date +%Y%m%d-%H%M).bak"
 cp "$REPO/instalacion/printer.cfg" "$CONFIG/printer.cfg"
+[ -f "$CONFIG/timelapse.cfg" ] && sed -i 's/^#\[include timelapse.cfg\]/[include timelapse.cfg]/' "$CONFIG/printer.cfg"
 
 echo "4. moonraker.conf"
 if ! grep -q "^\[update_manager Klipper_Modular\]" "$CONFIG/moonraker.conf"; then
