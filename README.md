@@ -1,6 +1,6 @@
 # Klipper_Modular – RatRig V-Core 3.1 400
 
-Configuración modular de **Klipper oficial** (sin RatOS) para una RatRig V-Core 3.1 400 con BTT Octopus 1.1, toolboard EBB36 1.2, Orbiter 2, Phaetus Dragon HF y BTT Eddy Duo.
+Configuración modular de **Klipper oficial** (sin RatOS) para una RatRig V-Core 3.1 400 con BTT Octopus 1.1, toolboard EBB36 1.2, Orbiter 2, Phaetus Dragon HF y BTT Eddy Coil.
 
 La máquina se actualiza desde aquí: cada cambio que se sube a `main` aparece en Mainsail (Máquina → Actualizar) como una actualización de `Klipper_Modular`.
 
@@ -13,7 +13,7 @@ config/
   motores/              CoreXY, steppers y drivers TMC2209
   hotend/               Extrusor, hotend y ventiladores
   cama/                 Cama caliente
-  sonda/                BTT Eddy Duo (offsets, descend_z, tap)
+  sonda/                BTT Eddy Coil (offsets, descend_z, tap)
   homing/               Home de X/Y sin finales de carrera y de Z con Eddy + tap
   nivelado/             Z-tilt, malla y velocidades de sondeo
     inactivos/          Módulos desactivados (célula de carga, z-offset por temperatura)
