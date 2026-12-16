@@ -1,33 +1,67 @@
-"# Klipper_Modular" 
+# Klipper_Modular – RatRig V-Core 3.1 400
 
-Modo de activar la configuración de la impresora:
+Configuración modular de **Klipper oficial** (sin RatOS) para una RatRig V-Core 3.1 400 con BTT Octopus 1.1, toolboard EBB36 1.2, Orbiter 2, Phaetus Dragon HF y BTT Eddy Duo.
 
-1.- El archivo printer.cfg contiene los includes a estas carpetas:
+La máquina se actualiza desde aquí: cada cambio que se sube a `main` aparece en Mainsail (Máquina → Actualizar) como una actualización de `Klipper_Modular`.
 
-	calibration -> CALIBRACIÓN (bed_mesh, firmware_retraction, input_shaper, print_area_bed_mesh, safe_z_home, screws, z_tilt)
+## Estructura
 
-	devices     -> DISPOSITIVOS (adxl345, chamber, filament_sensor, gpio, htu21d, max31865, neopixel, other, poweroff)
+```
+ratrig.cfg              Incluye todas las carpetas de config/
+config/
+  placas/               MCUs (Octopus, EBB36, Raspberry) y sus sensores de temperatura
+  motores/              CoreXY, steppers y drivers TMC2209
+  hotend/               Extrusor, hotend y ventiladores
+  cama/                 Cama caliente
+  sonda/                BTT Eddy Duo (offsets, descend_z, tap)
+  homing/               Home de X/Y sin finales de carrera y de Z con Eddy + tap
+  nivelado/             Z-tilt, malla y velocidades de sondeo
+    inactivos/          Módulos desactivados (célula de carga, z-offset por temperatura)
+  calibracion/          Input shaper, acelerómetros, skew
+  dispositivos/         Sensor de filamento, cámara caliente, NeoPixel, ventilador de la EBB36
+  macros/               START_PRINT, END_PRINT, carga/descarga, LEDs, temporizador, utilidades
+  sistema/              Botón de actualización de firmware
+firmware/               .config de cada placa y script de grabación automática
+instalacion/            printer.cfg local, entrada de Moonraker, drop-in de systemd, instalar.sh
+scripts/                Scripts auxiliares (inicio programado)
+```
 
-	display     -> PANTALLAS (fysetc_mini12864, klipper-mini12864, menu, menu_calibrate, menu_fast_infill, menu_firmware_retracion, menu_print, menu_temperature_filament)
+Cada carpeta se carga entera. Para **desactivar** un módulo se mueve a una subcarpeta `inactivos/`; para **activarlo**, se saca de ahí.
 
-	machines    -> IMPRESORA (client, extruder, extruder_pt100, fans, heaters, machine, raspi, steppers_xy, steppers_z_belt, steppers_z_t8, uart_steppers)
+Las calibraciones (PID, Eddy, tap, malla) las guarda `SAVE_CONFIG` en el `printer.cfg` local de la Raspberry, que no está en el repositorio. Así las actualizaciones nunca pisan una calibración.
 
-	macros      -> MACROS (calibration, chamber, change_filament, client_macros, fast_infill, filament_type, leds, macros, mesh, messages, neopixel, printing, print_area_bed_mesh, prusa_slicer_compat, sounds, temperature, timelapse)
+## Instalación (tarjeta SD nueva)
 
-	pins        -> PINS MCUS (btt_e3_rrf_board_pins, btt_gtr1_board_pins, btt_mini_e2_v2_board_pins, btt_mot-exp, btt_optopus_board_pins, btt_skr1.4t_board_pins, btt_skr2_board_pins, fysetc_spider_board_pins, mks_genlv2.1_boards_pins, mks_gen_l_v1_board_pins, mks_sgenlv2_boards_pins)
+1. Raspberry Pi OS Lite + [KIAUH](https://github.com/dw-0/kiauh): Klipper, Moonraker, Mainsail (y Crowsnest, Timelapse y el bot de Telegram si los usas).
+2. Clonar e instalar:
+   ```
+   cd ~/printer_data/config
+   git clone https://github.com/MakerManiac3d/Klipper_Modular.git
+   bash Klipper_Modular/instalacion/instalar.sh
+   sudo systemctl restart moonraker klipper
+   ```
+3. El primer arranque compila y graba el firmware de las tres placas (2-3 min). Se ve en `logs/firmware.log`.
+4. Calibraciones, en este orden:
+   - `PID_CALIBRATE HEATER=extruder TARGET=240` y `PID_CALIBRATE HEATER=heater_bed TARGET=100` → `SAVE_CONFIG`
+   - Eddy: pasos en la cabecera de `config/sonda/eddy.cfg` (drive current, alturas, `CALIBRAR_TAP PASO=guess|refine|verify`)
+   - Ajuste fino del home sin final de carrera si hace falta (`config/homing/homing.cfg`, `driver_sgthrs` en `config/motores/cinematica.cfg`)
 
-	probe       -> SENSORES CALIBRACIÓN (bl-touch, pinda, probe)
-	
-	script      -> GENERADOR GRAFICAS (resonancia X e Y)
+## Firmware de las placas
 
-	shell_command -> COMANDOS DEL SISTEMA (shell_cmd_backup, shell_command)
+- **Automático:** al actualizar Klipper desde Mainsail, antes de que Klipper vuelva a arrancar se compila y graba el firmware de la Octopus, la EBB36 y la Raspberry con la nueva versión.
+- **Manual:** macro `ACTUALIZAR_FIRMWARE`. `VERSION_FIRMWARE` muestra la versión de cada placa.
+- Si una placa falla, no se reintenta sola con la misma versión; se reintenta con el botón.
 
+## Macros principales
 
-2. Todos los archivos .cfg que se encuentren en dichas carpetas serán cargados en la configuración.
-3. Cada carpeta tiene otra que se llama "inactive" todos los archivos que contenga está carpeta no se cargaran.
-4. Modifique los archivos de configuración según las especificaciones de su impresora y muévalos a la carpeta correspondiente para que Klipper los cargue.
-5. Cuando no quiera que cargue un archivo de configuración muévalo a la carpeta "inactive". (a está carpeta se le puede cambiar el nombre)
-6. Acuérdate de Reiniciar para que Klipper actualice los cambios.
-
-
-Cualquier aportación será bien recibida.
+| Macro | Qué hace |
+|---|---|
+| `G28` | Home X/Y con corriente reducida y Z con Eddy + tap en el centro |
+| `NIVELAR_CAMA` | Z-tilt (mismos puntos que RatOS), nuevo home+tap de Z y malla con el Eddy |
+| `TAP_Z` | Repite el tap y reajusta el cero de Z |
+| `CALIBRAR_TAP PASO=…` | Calibra `tap_threshold` con la corriente de Z reducida |
+| `START_PRINT EXTRUDER_TEMP= BED_TEMP=` | Inicio de impresión al estilo RatOS |
+| `END_PRINT` | Retrae, sube, aparca detrás y apaga |
+| `CARGAR_FILAMENTO` / `DESCARGAR_FILAMENTO` | Carga y descarga (también con el botón del Orbiter) |
+| `INICIAR_A HORA= ARCHIVO=` | Programa una impresión a una hora |
+| `ACTUALIZAR_FIRMWARE` | Graba el firmware de las tres placas |
