@@ -44,6 +44,7 @@ Las calibraciones (PID, Eddy, tap, malla) las guarda `SAVE_CONFIG` en el `printe
 4. Calibraciones, en este orden:
    - `PID_CALIBRATE HEATER=extruder TARGET=240` y `PID_CALIBRATE HEATER=heater_bed TARGET=100` → `SAVE_CONFIG`
    - Eddy: pasos en la cabecera de `config/sonda/eddy.cfg` (drive current, alturas, `CALIBRAR_TAP PASO=guess|refine|verify`)
+   - Eddy en caliente por material: `CALIBRAR_EDDY MATERIAL=PLA|PETG|ABS|ASA|PA|PC` (o `CAMA= CAMARA=`), luego `SAVE_CONFIG`. Temperaturas editables en `config/sonda/calibrar_eddy.cfg` (`_MATERIALES`).
    - Ajuste fino del home sin final de carrera si hace falta (`config/homing/homing.cfg`, `driver_sgthrs` en `config/motores/cinematica.cfg`)
 
 ## Firmware de las placas
