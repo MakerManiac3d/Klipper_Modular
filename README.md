@@ -60,7 +60,7 @@ Las calibraciones (PID, Eddy, tap, malla) las guarda `SAVE_CONFIG` en el `printe
 | `G28` | Home X/Y con corriente reducida y Z con Eddy + tap en el centro |
 | `NIVELAR_CAMA` | Z-tilt (mismos puntos que RatOS), nuevo home+tap de Z y malla con el Eddy |
 | `TAP_Z` | Repite el tap y reajusta el cero de Z |
-| `CALIBRAR_TAP PASO=…` | Calibra `tap_threshold` con la corriente de Z reducida |
+| `CALIBRAR_TAP` | Calibra `tap_threshold` con la corriente de Z reducida. Pregunta el paso con botones (o `PASO=guess\|refine\|verify`) |
 | `START_PRINT EXTRUDER_TEMP= BED_TEMP= [CHAMBER_TEMP=]` | Inicio al estilo RatOS (cámara, Z-tilt, malla, purga blob). Sin filamento: calibra, aparca y pide la carga |
 | `PURGA_BLOB` | Purga con blob como RatOS PRIME_BLOB |
 | `END_PRINT` | Retrae, sube, aparca detrás y apaga |
